@@ -17,12 +17,10 @@ def get_requirements(file_path:str)->List[str]:
     return requirements
 
 setup(
-    name='house_price_prediction',
+    name='customer_churn_prediction',
     version='0.0.1',
-    author='Akanshu',
-    author_email='akanshumittal2307@gmail.com',
+    author='Akanshu_Mittal',
+    author_email='akanshumittal150@gmail.com',
     packages=find_packages(),
     install_requires=get_requirements('requirements.txt'),
-
 )
-
