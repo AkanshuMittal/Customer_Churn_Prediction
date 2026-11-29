@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline 
-from sklearn.impute import SimpleImputer
+from sklearn.impute import SimpleImputer, KNNImputer
 
 @dataclass
 class DataTransformationConfig:
@@ -20,7 +20,7 @@ class DataTransformationConfig:
 
 class DataTransformation:
     def __init__(self):
-        self.data_transformation_config = DataTransformationConfig()\
+        self.data_transformation_config = DataTransformationConfig()
         
     def get_data_transformer_object(self):
         '''
@@ -28,13 +28,24 @@ class DataTransformation:
 
         '''
         try:
-            numerical_columns = ["math_score", "reading_score"]
+            numerical_columns = ["Tenure Months", "Monthly Charges", "Total Charges"]
             categorical_columns = [
-                "gender",
-                "race_ethnicity",
-                "parental_level_of_education",
-                "lunch",
-                "test_preparation_course",
+                "Gender",
+                "Senior Citizen",
+                "Partner",
+                "Dependents",
+                "Phone Service",
+                "Multiple Lines",
+                "Internet Service",
+                "Online Security",
+                "Online Backup",
+                "Device Protection",
+                "Tech Support",
+                "Streaming TV",
+                "Streaming Movies",
+                "Contract",
+                "Paperless Billing",
+                "Payment Method",
             ]
 
             num_pipeline = Pipeline(
@@ -74,18 +85,53 @@ class DataTransformation:
             test_df=pd.read_csv(test_path)
             
             logging.info("Read train and test data completed")
+            
+            # Convert Total Charges into numeric
+            train_df["Total Charges"] = pd.to_numeric(
+                train_df["Total Charges"].astype(str).str.strip(),
+                errors="coerce"
+            )
 
+            test_df["Total Charges"] = pd.to_numeric(
+                test_df["Total Charges"].astype(str).str.strip(),
+                errors="coerce"
+            )
+
+            logging.info("Converted Total Charges into numeric")
+            
+            # Columns to drop
+            drop_columns = [
+                "CustomerID",
+                "Count",
+                "Country",
+                "State",
+                "City",
+                "Zip Code",
+                "Lat Long",
+                "Latitude",
+                "Longitude",
+                "Churn Label",
+                "Churn Reason",
+                "Churn Score",
+                "CLTV"
+            ]
+
+            # Drop unwanted columns from train and test data
+            train_df = train_df.drop(columns=drop_columns, errors="ignore")
+            test_df = test_df.drop(columns=drop_columns, errors="ignore")
+
+            logging.info("Unwanted columns dropped successfully")
+            
             logging.info("Obtaining preprocessing object")
 
             preprocessing_obj=self.get_data_transformer_object()
 
-            target_column_name="writing_score"
-            numerical_columns = ["math_score", "reading_score"]
+            target_column_name="Churn Value"
 
-            input_feature_train_df=train_df.drop(columns=[target_column_name],axis=1)
+            input_feature_train_df=train_df.drop(target_column_name,axis=1)
             target_feature_train_df=train_df[target_column_name]
 
-            input_feature_test_df=test_df.drop(columns=[target_column_name],axis=1)
+            input_feature_test_df=test_df.drop(target_column_name,axis=1)
             target_feature_test_df=test_df[target_column_name]
 
             logging.info(

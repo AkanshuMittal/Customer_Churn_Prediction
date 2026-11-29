@@ -28,7 +28,7 @@ class DataIngestion:
         logging.info("Enter the data Ingestion method or component")
 
         try:
-            df = pd.read_csv('notebook/data/stud.csv')
+            df = pd.read_csv('notebook/data/customer_churn.csv')
             logging.info("Read the dataset as dataframe")
 
             os.makedirs(os.path.dirname(self.ingestion_config.train_data_path), exist_ok=True)
@@ -36,7 +36,7 @@ class DataIngestion:
             df.to_csv(self.ingestion_config.raw_data_path, index=False, header=True)
             logging.info("Train Test Split Initiated")
 
-            train_set, test_set = train_test_split(df, test_size=0.2, random_state=42)
+            train_set, test_set = train_test_split(df, test_size=0.2, random_state=42, stratify=df['Churn Value'])
 
             train_set.to_csv(self.ingestion_config.train_data_path, index=False, header=True)
 
