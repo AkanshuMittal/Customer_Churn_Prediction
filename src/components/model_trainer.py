@@ -160,7 +160,8 @@ class ModelTrainer:
                 X_test=X_test,
                 y_test=y_test,
                 models=models,
-                param=params
+                param=params,
+                cv=cv
             )
 
             os.makedirs("reports", exist_ok=True)

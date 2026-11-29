@@ -31,7 +31,7 @@ def save_object(file_path, obj):
     except Exception as e:
         raise CustomException(e, sys)
     
-def evaluate_models(X_train,y_train,X_test,y_test,models, param):
+def evaluate_models(X_train,y_train,X_test,y_test,models, param,cv):
     try:
         report = {}
         trained_models = {}
@@ -47,7 +47,7 @@ def evaluate_models(X_train,y_train,X_test,y_test,models, param):
                 estimator=model,
                 param_grid=param[model_name],
                 scoring="f1",
-                cv=5,
+                cv=cv,
                 n_jobs=-1,
                 refit=True,
                 verbose=1,
@@ -108,7 +108,7 @@ def evaluate_models(X_train,y_train,X_test,y_test,models, param):
                 "PR-AUC": pr_auc
             }
 
-            trained_models[model_name] = model
+            trained_models[model_name] = best_model
             tuning_results[model_name] = {
                 "Best CV F1": search.best_score_,
                 "Best Parameters": str(search.best_params_),
